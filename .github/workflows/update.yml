@@ -1,0 +1,26 @@
+name: Update Damesvoetbal Statistieken
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Elke maandagochtend om 07:00 Belgische tijd
+  workflow_dispatch:     # Geeft je ook een handmatige "Nu updaten"-knop
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python fetch_stats.py
+      - name: Opslaan nieuwe statistieken
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data.json
+          git commit -m "Automatische update statistieken" || exit 0
+          git push
