@@ -55,15 +55,29 @@ query GetMatchDetail($matchId: ID!, $language: Language!) {
 }
 """
 
+
 def post_graphql(query, variables):
+
     response = requests.post(
         API_URL,
         json={"query": query, "variables": variables},
         headers=HEADERS,
-        timeout=15
+        timeout=30
     )
+
+    print("HTTP-status:", response.status_code)
+    print("Content-Type:", response.headers.get("Content-Type"))
+    print("Serverantwoord:", response.text[:1000])
+
     response.raise_for_status()
-    return response.json()
+
+    try:
+        return response.json()
+    except requests.exceptions.JSONDecodeError:
+        raise RuntimeError(
+            "RBFA heeft geen geldige JSON teruggestuurd."
+        )
+
 
 def main():
     players_db = {}
