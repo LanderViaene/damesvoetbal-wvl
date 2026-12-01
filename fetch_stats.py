@@ -12,7 +12,7 @@ REEKSEN = {
     "3e Provinciale A": "CHP_135716",
 }
 
-API_URL = "https://rbfa.be"
+API_URL = "https://datalake-prod2018.rbfa.be/graphql"
 HEADERS = {
     "Content-Type": "application/json",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
