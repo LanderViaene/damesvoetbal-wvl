@@ -1,0 +1,16 @@
+{
+  "laatste_update": "01-12-2026 09:00",
+  "speelsters": [
+    {
+      "id": "demo-1",
+      "naam": "Jolien Maselis",
+      "club": "FC Beaufort Middelkerke",
+      "reeks": "2e Provinciale",
+      "wedstrijden": 10,
+      "doelpunten": 6,
+      "gemiddelde": 0.60,
+      "geel": 0,
+      "rood": 0
+    }
+  ]
+}

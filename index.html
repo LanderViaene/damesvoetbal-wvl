@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Damesvoetbal West-Vlaanderen – Statistieken</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <header class="bg-blue-900 text-white py-6 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold">Provinciaal Damesvoetbal West-Vlaanderen</h1>
+        <p class="text-blue-200 text-sm mt-1">Topschutters, gespeelde wedstrijden & kaarten (1e, 2e & 3e Provinciale)</p>
+      </div>
+      <div id="update-badge" class="mt-3 md:mt-0 bg-blue-800 px-3 py-1 rounded text-xs text-blue-100">
+        Laden...
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Filters -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200 mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Zoek speelster of club</label>
+        <input type="text" id="searchInput" placeholder="Bijv. Jolien Maselis of Beaufort..."
+               class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-600" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Reeks</label>
+        <select id="reeksFilter" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white">
+          <option value="ALLE">Alle reeksen (1e, 2e & 3e Prov.)</option>
+          <option value="1e Provinciale">1e Provinciale</option>
+          <option value="2e Provinciale">2e Provinciale</option>
+          <option value="3e Provinciale A">3e Provinciale A</option>
+          <option value="3e Provinciale B">3e Provinciale B</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Sorteer op</label>
+        <select id="sortSelect" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white">
+          <option value="doelpunten">Meeste doelpunten</option>
+          <option value="gemiddelde">Hoogste gemiddelde per match</option>
+          <option value="wedstrijden">Meeste gespeelde wedstrijden</option>
+          <option value="geel">Meeste gele kaarten</option>
+          <option value="rood">Meeste rode kaarten</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Statistieken Tabel -->
+    <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 border-b border-slate-200 text-xs uppercase text-slate-600">
+            <th class="py-3 px-4">#</th>
+            <th class="py-3 px-4">Speelster</th>
+            <th class="py-3 px-4">Club</th>
+            <th class="py-3 px-4">Reeks</th>
+            <th class="py-3 px-4 text-center">Wedstrijden</th>
+            <th class="py-3 px-4 text-center font-bold text-blue-900">Doelpunten</th>
+            <th class="py-3 px-4 text-center">Gem. / Match</th>
+            <th class="py-3 px-4 text-center">🟨 Geel</th>
+            <th class="py-3 px-4 text-center">🟥 Rood</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-slate-100 text-sm">
+          <tr><td colspan="9" class="py-8 text-center text-slate-400">Gegevens worden ingeladen...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    let allPlayers = [];
+
+    async function loadData() {
+      try {
+        const res = await fetch('data.json?v=' + new Date().getTime());
+        const json = await res.json();
+        allPlayers = json.speelsters || [];
+        document.getElementById('update-badge').textContent = 'Laatste update: ' + (json.laatste_update || 'Onbekend');
+        renderTable();
+      } catch (e) {
+        document.getElementById('tableBody').innerHTML =
+          '<tr><td colspan="9" class="py-8 text-center text-red-500">Kan data.json nog niet laden. Draai eerst het ophaalscript.</td></tr>';
+      }
+    }
+
+    function renderTable() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const reeks = document.getElementById('reeksFilter').value;
+      const sortBy = document.getElementById('sortSelect').value;
+
+      let filtered = allPlayers.filter(p => {
+        const matchText = p.naam.toLowerCase().includes(search) || p.club.toLowerCase().includes(search);
+        const matchReeks = reeks === 'ALLE' || p.reeks === reeks;
+        return matchText && matchReeks;
+      });
+
+      filtered.sort((a, b) => b[sortBy] - a[sortBy]);
+
+      const tbody = document.getElementById('tableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-500">Geen speelsters gevonden.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => `
+        <tr class="hover:bg-blue-50/50 transition">
+          <td class="py-3 px-4 font-medium text-slate-400">${idx + 1}</td>
+          <td class="py-3 px-4 font-semibold text-slate-900">${p.naam}</td>
+          <td class="py-3 px-4 text-slate-700">${p.club}</td>
+          <td class="py-3 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs">${p.reeks}</span></td>
+          <td class="py-3 px-4 text-center">${p.wedstrijden}</td>
+          <td class="py-3 px-4 text-center font-bold text-blue-800 text-base">${p.doelpunten}</td>
+          <td class="py-3 px-4 text-center text-slate-600">${p.gemiddelde.toFixed(2)}</td>
+          <td class="py-3 px-4 text-center">${p.geel}</td>
+          <td class="py-3 px-4 text-center">${p.rood}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderTable);
+    document.getElementById('reeksFilter').addEventListener('change', renderTable);
+    document.getElementById('sortSelect').addEventListener('change', renderTable);
+
+    loadData();
+  </script>
+</body>
+</html>
